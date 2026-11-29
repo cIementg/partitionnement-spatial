@@ -7,7 +7,7 @@ CPPFLAGS = -Iinclude
 LDLIBS   = -lm
 
 CORE = src/common.c src/world.c src/index.c src/naive.c src/grid.c \
-       src/spatial_hash.c src/quadtree.c src/kdtree.c
+       src/spatial_hash.c src/quadtree.c src/kdtree.c src/sap.c
 
 ifeq ($(OS),Windows_NT)
 EXE = .exe

@@ -7,6 +7,7 @@ const IndexVTable *const ALL_INDICES[] = {
     &HASH_INDEX,
     &QUADTREE_INDEX,
     &KDTREE_INDEX,
+    &SAP_INDEX,
 };
 const int NUM_INDICES = (int)(sizeof(ALL_INDICES) / sizeof(ALL_INDICES[0]));
 
