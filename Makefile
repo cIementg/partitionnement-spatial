@@ -1,12 +1,12 @@
 # Makefile - partitionnement spatial
 # Utilisation : make (ou mingw32-make sous Windows)
 
-CC      ?= gcc
+CC       = gcc
 CFLAGS  ?= -O2 -std=c11 -Wall -Wextra -Wno-unused-parameter
 CPPFLAGS = -Iinclude
 LDLIBS   = -lm
 
-CORE = src/common.c src/world.c src/index.c src/naive.c
+CORE = src/common.c src/world.c src/index.c src/naive.c src/grid.c
 
 ifeq ($(OS),Windows_NT)
 EXE = .exe

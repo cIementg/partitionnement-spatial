@@ -3,6 +3,7 @@
 
 const IndexVTable *const ALL_INDICES[] = {
     &NAIVE_INDEX,
+    &GRID_INDEX,
 };
 const int NUM_INDICES = (int)(sizeof(ALL_INDICES) / sizeof(ALL_INDICES[0]));
 
