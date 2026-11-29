@@ -2,7 +2,7 @@
  * kdtree.c - kd-tree (Bentley 1975) sur les centres des objets.
  *
  * Construction descendante : on coupe à la médiane (sélection rapide, O(n))
- * selon l'axe de plus grande étendue, jusqu'à des feuilles de KD_LEAF objets.
+ * selon le plus long côté de la cellule, jusqu'à des feuilles de KD_LEAF objets.
  * Chaque nœud garde deux boîtes :
  *   - box  : englobe les AABB des objets (pour les requêtes de zone et les
  *            collisions, car les objets ont une taille) ;
@@ -10,17 +10,19 @@
  *
  * Mise à jour : "refit" en O(n) - on garde la topologie et on recalcule les
  * boîtes de bas en haut. Les résultats restent exacts mais la qualité de
- * l'arbre se dégrade si les objets se déplacent beaucoup ; il faut alors
- * reconstruire (build) de temps en temps. Après refit, l'arbre se comporte
- * comme une BVH.
+ * l'arbre se dégrade si les objets se déplacent beaucoup. On reconstruit donc
+ * automatiquement quand l'aire cumulée des feuilles a doublé depuis la
+ * dernière construction. Après refit, l'arbre se comporte comme une BVH.
  *
  *   construction : O(n log n)   requête zone : O(sqrt(n) + k) pire cas, ~O(log n + k)
  *   k-NN         : ~O(log n + k)  paires (auto-traversée) : ~O(n log n + k)
- *   mise à jour  : O(n) (refit)   mémoire : O(n)
+ *   mise à jour  : O(n) (refit), O(n log n) amorti sur les reconstructions
+ *   mémoire      : O(n)
  */
 #include "index.h"
 
 #define KD_LEAF 8
+#define KD_REBUILD_RATIO 2.0f
 
 typedef struct {
     AABB box;
@@ -35,9 +37,15 @@ typedef struct {
 } KHeapItem;
 
 typedef struct {
+    float c[2]; /* centre (x, y) */
+    int id;
+} KPoint;
+
+typedef struct {
     KNode *nodes;
     int nnodes, nodes_cap;
     int *idx;
+    KPoint *pts; /* tampon de construction */
     int n;
     int *stack;
     int stack_cap;
@@ -45,6 +53,8 @@ typedef struct {
     int nheap_cap;
     KnnEntry *heap;
     int heap_cap;
+    float built_leaf_area; /* aire des feuilles juste après construction */
+    int rebuilds;
 } KdTree;
 
 static void *kd_create(const World *w)
@@ -53,6 +63,7 @@ static void *kd_create(const World *w)
     int n = w->n > 0 ? w->n : 1;
     t->n = w->n;
     t->idx = (int *)xmalloc((size_t)n * sizeof(int));
+    t->pts = (KPoint *)xmalloc((size_t)n * sizeof(KPoint));
     t->nodes_cap = 2 * (n / (KD_LEAF / 2) + 1);
     t->nodes = (KNode *)xmalloc((size_t)t->nodes_cap * sizeof(KNode));
     t->stack_cap = 256;
@@ -65,31 +76,29 @@ static void kd_destroy(void *self)
     KdTree *t = (KdTree *)self;
     free(t->nodes);
     free(t->idx);
+    free(t->pts);
     free(t->stack);
     free(t->nheap);
     free(t->heap);
     free(t);
 }
 
-static inline float key(const World *w, int id, int axis)
-{
-    return axis == 0 ? w->obj[id].x : w->obj[id].y;
-}
-
-/* sélection rapide : place le k-ième élément (selon l'axe) à sa position */
-static void nth_element(const World *w, int *a, int lo, int hi, int k, int axis)
+/* sélection rapide : place le k-ième point (selon l'axe) à sa position,
+ * les plus petits avant, les plus grands après. Les points sont copiés
+ * dans un tableau contigu pour rester dans le cache. */
+static void nth_element(KPoint *a, int lo, int hi, int k, int axis)
 {
     while (hi > lo) {
-        int mid = lo + (hi - lo) / 2, i = lo, j = hi, tmp;
-        float pivot;
+        int mid = lo + (hi - lo) / 2, i = lo, j = hi;
+        float pivot, x = a[lo].c[axis], y = a[mid].c[axis], z = a[hi].c[axis];
+        KPoint tmp;
         /* médiane de trois */
-        float x = key(w, a[lo], axis), y = key(w, a[mid], axis), z = key(w, a[hi], axis);
         if ((x <= y && y <= z) || (z <= y && y <= x)) pivot = y;
         else if ((y <= x && x <= z) || (z <= x && x <= y)) pivot = x;
         else pivot = z;
         while (i <= j) {
-            while (key(w, a[i], axis) < pivot) i++;
-            while (key(w, a[j], axis) > pivot) j--;
+            while (a[i].c[axis] < pivot) i++;
+            while (a[j].c[axis] > pivot) j--;
             if (i <= j) {
                 tmp = a[i]; a[i] = a[j]; a[j] = tmp;
                 i++; j--;
@@ -114,10 +123,18 @@ static void fit_leaf(KdTree *t, const World *w, KNode *nd)
     }
 }
 
-static int build_rec(KdTree *t, const World *w, int start, int count)
+/*
+ * La construction ne calcule que la topologie : l'axe de coupe est le plus
+ * long côté de la cellule (région de l'espace couverte par le nœud), coupée
+ * à la médiane. Les boîtes exactes sont calculées ensuite par un seul refit
+ * en O(n), au lieu d'un parcours de tous les objets à chaque niveau.
+ */
+static int build_rec(KdTree *t, KPoint *pts, int start, int count, AABB cell)
 {
     int id = t->nnodes++, axis, half, l, r;
     KNode *nd;
+    AABB lc = cell, rc = cell;
+    float split;
     if (t->nnodes > t->nodes_cap) {
         t->nodes_cap *= 2;
         t->nodes = (KNode *)xrealloc(t->nodes, (size_t)t->nodes_cap * sizeof(KNode));
@@ -126,42 +143,68 @@ static int build_rec(KdTree *t, const World *w, int start, int count)
     nd->start = start;
     nd->count = count;
     nd->left = nd->right = -1;
-    fit_leaf(t, w, nd);
     if (count <= KD_LEAF) return id;
 
-    axis = (nd->cbox.maxx - nd->cbox.minx) >= (nd->cbox.maxy - nd->cbox.miny) ? 0 : 1;
+    axis = (cell.maxx - cell.minx) >= (cell.maxy - cell.miny) ? 0 : 1;
     half = count / 2;
-    nth_element(w, t->idx, start, start + count - 1, start + half, axis);
-    l = build_rec(t, w, start, half);
-    r = build_rec(t, w, start + half, count - half);
+    nth_element(pts, start, start + count - 1, start + half, axis);
+    split = pts[start + half].c[axis];
+    if (axis == 0) { lc.maxx = split; rc.minx = split; }
+    else { lc.maxy = split; rc.miny = split; }
+    l = build_rec(t, pts, start, half, lc);
+    r = build_rec(t, pts, start + half, count - half, rc);
     t->nodes[id].left = l; /* le tableau a pu être réalloué */
     t->nodes[id].right = r;
     return id;
 }
 
+static float refit(KdTree *t, const World *w);
+
 static void kd_build(void *self, const World *w)
 {
     KdTree *t = (KdTree *)self;
+    AABB cell = { 0.0f, 0.0f, w->width, w->height };
     int i;
-    for (i = 0; i < w->n; i++) t->idx[i] = i;
+    for (i = 0; i < w->n; i++) {
+        t->pts[i].c[0] = w->obj[i].x;
+        t->pts[i].c[1] = w->obj[i].y;
+        t->pts[i].id = i;
+    }
     t->nnodes = 0;
-    build_rec(t, w, 0, w->n);
+    build_rec(t, t->pts, 0, w->n, cell);
+    for (i = 0; i < w->n; i++) t->idx[i] = t->pts[i].id;
+    t->built_leaf_area = refit(t, w);
 }
 
 /* refit : les enfants ont un indice supérieur au parent (ordre préfixe),
  * un parcours à rebours traite donc toujours les enfants d'abord. */
-static void kd_update(void *self, const World *w)
+static float refit(KdTree *t, const World *w)
 {
-    KdTree *t = (KdTree *)self;
+    float leaf_area = 0.0f;
     int i;
     for (i = t->nnodes - 1; i >= 0; i--) {
         KNode *nd = &t->nodes[i];
         if (nd->left < 0) {
             fit_leaf(t, w, nd);
+            leaf_area += (nd->box.maxx - nd->box.minx) * (nd->box.maxy - nd->box.miny);
         } else {
             nd->box = aabb_union(t->nodes[nd->left].box, t->nodes[nd->right].box);
             nd->cbox = aabb_union(t->nodes[nd->left].cbox, t->nodes[nd->right].cbox);
         }
+    }
+    return leaf_area;
+}
+
+/* Mise à jour : refit, puis reconstruction complète si la somme des aires
+ * des feuilles a dépassé KD_REBUILD_RATIO fois sa valeur après la dernière
+ * construction (les feuilles se chevauchent trop, les requêtes ralentissent). */
+static void kd_update(void *self, const World *w)
+{
+    KdTree *t = (KdTree *)self;
+    float area = refit(t, w);
+    if (area > KD_REBUILD_RATIO * t->built_leaf_area) {
+        kd_build(self, w);
+        t->rebuilds++;
     }
 }
 
@@ -343,7 +386,7 @@ static size_t kd_memory(const void *self)
 {
     const KdTree *t = (const KdTree *)self;
     return sizeof(KdTree) + (size_t)t->nodes_cap * sizeof(KNode) +
-           (size_t)t->n * sizeof(int) + (size_t)t->stack_cap * sizeof(int) +
+           (size_t)t->n * (sizeof(int) + sizeof(KPoint)) + (size_t)t->stack_cap * sizeof(int) +
            (size_t)t->nheap_cap * sizeof(KHeapItem) + (size_t)t->heap_cap * sizeof(KnnEntry);
 }
 
@@ -358,9 +401,9 @@ static void draw_rec(const KdTree *t, FILE *f, float s, int node, AABB cell, int
         return;
     }
     {
-        /* plan de coupe : frontière entre les centres des deux enfants */
+        /* plan de coupe (même règle que la construction) */
         const KNode *l = &t->nodes[nd->left], *r = &t->nodes[nd->right];
-        int axis = (nd->cbox.maxx - nd->cbox.minx) >= (nd->cbox.maxy - nd->cbox.miny) ? 0 : 1;
+        int axis = (cell.maxx - cell.minx) >= (cell.maxy - cell.miny) ? 0 : 1;
         AABB lc = cell, rc = cell;
         float sw = fmaxf(0.4f, 2.0f - 0.25f * depth);
         if (axis == 0) {
