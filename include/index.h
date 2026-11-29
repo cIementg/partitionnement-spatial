@@ -36,6 +36,7 @@ typedef struct {
 extern const IndexVTable NAIVE_INDEX;
 extern const IndexVTable GRID_INDEX;
 extern const IndexVTable HASH_INDEX;
+extern const IndexVTable QUADTREE_INDEX;
 
 extern const IndexVTable *const ALL_INDICES[];
 extern const int NUM_INDICES;
