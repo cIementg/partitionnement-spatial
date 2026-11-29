@@ -1,0 +1,90 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='640' height='420' font-family='sans-serif' font-size='12'>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='70' y='22' font-size='15' font-weight='bold' fill='#0f172a'>8 plus proches voisins (µs) - clustered / variable</text>
+<line x1='70' y1='370.0' x2='490' y2='370.0' stroke='#e2e8f0'/>
+<text x='64' y='374.0' text-anchor='end' fill='#475569'>0.1</text>
+<line x1='70' y1='287.5' x2='490' y2='287.5' stroke='#e2e8f0'/>
+<text x='64' y='291.5' text-anchor='end' fill='#475569'>1</text>
+<line x1='70' y1='205.0' x2='490' y2='205.0' stroke='#e2e8f0'/>
+<text x='64' y='209.0' text-anchor='end' fill='#475569'>10</text>
+<line x1='70' y1='122.5' x2='490' y2='122.5' stroke='#e2e8f0'/>
+<text x='64' y='126.5' text-anchor='end' fill='#475569'>100</text>
+<line x1='70' y1='40.0' x2='490' y2='40.0' stroke='#e2e8f0'/>
+<text x='64' y='44.0' text-anchor='end' fill='#475569'>1000</text>
+<line x1='70.0' y1='40' x2='70.0' y2='370' stroke='#e2e8f0'/>
+<text x='70.0' y='386' text-anchor='middle' fill='#475569'>500</text>
+<line x1='133.2' y1='40' x2='133.2' y2='370' stroke='#e2e8f0'/>
+<text x='133.2' y='386' text-anchor='middle' fill='#475569'>1000</text>
+<line x1='196.4' y1='40' x2='196.4' y2='370' stroke='#e2e8f0'/>
+<text x='196.4' y='386' text-anchor='middle' fill='#475569'>2000</text>
+<line x1='280.0' y1='40' x2='280.0' y2='370' stroke='#e2e8f0'/>
+<text x='280.0' y='386' text-anchor='middle' fill='#475569'>5000</text>
+<line x1='343.2' y1='40' x2='343.2' y2='370' stroke='#e2e8f0'/>
+<text x='343.2' y='386' text-anchor='middle' fill='#475569'>10000</text>
+<line x1='406.4' y1='40' x2='406.4' y2='370' stroke='#e2e8f0'/>
+<text x='406.4' y='386' text-anchor='middle' fill='#475569'>20000</text>
+<line x1='490.0' y1='40' x2='490.0' y2='370' stroke='#e2e8f0'/>
+<text x='490.0' y='386' text-anchor='middle' fill='#475569'>50000</text>
+<text x='280' y='408' text-anchor='middle' fill='#334155'>nombre d'objets (log)</text>
+<rect x='70' y='40' width='420' height='330' fill='none' stroke='#94a3b8'/>
+<path fill='none' stroke='#6b7280' stroke-width='2' d='M70.0 265.8 L133.2 248.4 L196.4 229.3 L280.0 201.4 L343.2 178.2 L406.4 154.6 L490.0 122.2 '/>
+<circle cx='70.0' cy='265.8' r='3' fill='#6b7280'/>
+<circle cx='133.2' cy='248.4' r='3' fill='#6b7280'/>
+<circle cx='196.4' cy='229.3' r='3' fill='#6b7280'/>
+<circle cx='280.0' cy='201.4' r='3' fill='#6b7280'/>
+<circle cx='343.2' cy='178.2' r='3' fill='#6b7280'/>
+<circle cx='406.4' cy='154.6' r='3' fill='#6b7280'/>
+<circle cx='490.0' cy='122.2' r='3' fill='#6b7280'/>
+<line x1='502' y1='54' x2='522' y2='54' stroke='#6b7280' stroke-width='3'/>
+<text x='528' y='58' fill='#0f172a'>naive</text>
+<path fill='none' stroke='#2563eb' stroke-width='2' d='M70.0 272.3 L133.2 257.7 L196.4 248.1 L280.0 246.7 L343.2 245.8 L406.4 265.4 L490.0 271.7 '/>
+<circle cx='70.0' cy='272.3' r='3' fill='#2563eb'/>
+<circle cx='133.2' cy='257.7' r='3' fill='#2563eb'/>
+<circle cx='196.4' cy='248.1' r='3' fill='#2563eb'/>
+<circle cx='280.0' cy='246.7' r='3' fill='#2563eb'/>
+<circle cx='343.2' cy='245.8' r='3' fill='#2563eb'/>
+<circle cx='406.4' cy='265.4' r='3' fill='#2563eb'/>
+<circle cx='490.0' cy='271.7' r='3' fill='#2563eb'/>
+<line x1='502' y1='74' x2='522' y2='74' stroke='#2563eb' stroke-width='3'/>
+<text x='528' y='78' fill='#0f172a'>grid</text>
+<path fill='none' stroke='#0891b2' stroke-width='2' d='M70.0 270.3 L133.2 253.9 L196.4 246.2 L280.0 242.8 L343.2 241.6 L406.4 258.7 L490.0 261.3 '/>
+<circle cx='70.0' cy='270.3' r='3' fill='#0891b2'/>
+<circle cx='133.2' cy='253.9' r='3' fill='#0891b2'/>
+<circle cx='196.4' cy='246.2' r='3' fill='#0891b2'/>
+<circle cx='280.0' cy='242.8' r='3' fill='#0891b2'/>
+<circle cx='343.2' cy='241.6' r='3' fill='#0891b2'/>
+<circle cx='406.4' cy='258.7' r='3' fill='#0891b2'/>
+<circle cx='490.0' cy='261.3' r='3' fill='#0891b2'/>
+<line x1='502' y1='94' x2='522' y2='94' stroke='#0891b2' stroke-width='3'/>
+<text x='528' y='98' fill='#0f172a'>spatial_hash</text>
+<path fill='none' stroke='#16a34a' stroke-width='2' d='M70.0 273.7 L133.2 259.0 L196.4 255.6 L280.0 244.3 L343.2 237.7 L406.4 238.2 L490.0 222.0 '/>
+<circle cx='70.0' cy='273.7' r='3' fill='#16a34a'/>
+<circle cx='133.2' cy='259.0' r='3' fill='#16a34a'/>
+<circle cx='196.4' cy='255.6' r='3' fill='#16a34a'/>
+<circle cx='280.0' cy='244.3' r='3' fill='#16a34a'/>
+<circle cx='343.2' cy='237.7' r='3' fill='#16a34a'/>
+<circle cx='406.4' cy='238.2' r='3' fill='#16a34a'/>
+<circle cx='490.0' cy='222.0' r='3' fill='#16a34a'/>
+<line x1='502' y1='114' x2='522' y2='114' stroke='#16a34a' stroke-width='3'/>
+<text x='528' y='118' fill='#0f172a'>quadtree</text>
+<path fill='none' stroke='#d97706' stroke-width='2' d='M70.0 289.2 L133.2 288.4 L196.4 284.1 L280.0 277.8 L343.2 273.6 L406.4 274.0 L490.0 273.7 '/>
+<circle cx='70.0' cy='289.2' r='3' fill='#d97706'/>
+<circle cx='133.2' cy='288.4' r='3' fill='#d97706'/>
+<circle cx='196.4' cy='284.1' r='3' fill='#d97706'/>
+<circle cx='280.0' cy='277.8' r='3' fill='#d97706'/>
+<circle cx='343.2' cy='273.6' r='3' fill='#d97706'/>
+<circle cx='406.4' cy='274.0' r='3' fill='#d97706'/>
+<circle cx='490.0' cy='273.7' r='3' fill='#d97706'/>
+<line x1='502' y1='134' x2='522' y2='134' stroke='#d97706' stroke-width='3'/>
+<text x='528' y='138' fill='#0f172a'>kdtree</text>
+<path fill='none' stroke='#9333ea' stroke-width='2' d='M70.0 262.1 L133.2 257.4 L196.4 241.3 L280.0 229.7 L343.2 219.0 L406.4 213.7 L490.0 199.4 '/>
+<circle cx='70.0' cy='262.1' r='3' fill='#9333ea'/>
+<circle cx='133.2' cy='257.4' r='3' fill='#9333ea'/>
+<circle cx='196.4' cy='241.3' r='3' fill='#9333ea'/>
+<circle cx='280.0' cy='229.7' r='3' fill='#9333ea'/>
+<circle cx='343.2' cy='219.0' r='3' fill='#9333ea'/>
+<circle cx='406.4' cy='213.7' r='3' fill='#9333ea'/>
+<circle cx='490.0' cy='199.4' r='3' fill='#9333ea'/>
+<line x1='502' y1='154' x2='522' y2='154' stroke='#9333ea' stroke-width='3'/>
+<text x='528' y='158' fill='#0f172a'>sweep_prune</text>
+</svg>
