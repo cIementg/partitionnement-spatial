@@ -1,0 +1,7 @@
+*.o
+*.exe
+/bench
+/tests_run
+/visu
+/plot
+/build/
