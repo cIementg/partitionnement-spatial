@@ -6,7 +6,7 @@ CFLAGS  ?= -O2 -std=c11 -Wall -Wextra -Wno-unused-parameter
 CPPFLAGS = -Iinclude
 LDLIBS   = -lm
 
-CORE = src/common.c src/world.c src/index.c src/naive.c src/grid.c
+CORE = src/common.c src/world.c src/index.c src/naive.c src/grid.c src/spatial_hash.c
 
 ifeq ($(OS),Windows_NT)
 EXE = .exe
